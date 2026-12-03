@@ -1,0 +1,23 @@
+{
+  "fps": 30,
+  "duration": 750,
+  "dropFrame": 90,
+  "finalHitFrame": 705,
+  "sections": [
+    {"start": 0,   "end": 90,  "src": 3,   "cuts": [45],  "subj": [1010, 330], "thin": "شلون تبدي",  "bold": "بالتصميم؟"},
+    {"start": 90,  "end": 195, "src": 118, "cuts": [150], "subj": [700, 280], "thin": "نبدي من",    "bold": "الأساسيات"},
+    {"start": 195, "end": 300, "src": 158, "cuts": [240], "subj": [700, 120], "thin": "شرح مع",     "bold": "تطبيق عملي"},
+    {"start": 300, "end": 390, "src": 203, "cuts": [345], "subj": [650, 690], "thin": "ونتعلم نستخدم", "bold": "AI"},
+    {"start": 390, "end": 495, "src": 288, "cuts": [450], "subj": [650, 470], "thin": "تصمم",       "bold": "سوشيال ميديا"},
+    {"start": 495, "end": 600, "src": 343, "cuts": [540], "subj": [700, 440], "thin": "وشلون تحصل", "bold": "أول زبون"},
+    {"start": 600, "end": 750, "src": 360, "cuts": [],    "subj": [640, 470], "endCard": true}
+  ],
+  "transitions": [
+    {"at": 90,  "kind": "circle"},
+    {"at": 195, "kind": "zoom"},
+    {"at": 300, "kind": "whip"},
+    {"at": 390, "kind": "slab"},
+    {"at": 495, "kind": "spin"},
+    {"at": 600, "kind": "leak"}
+  ]
+}
