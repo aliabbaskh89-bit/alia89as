@@ -168,6 +168,10 @@ function baseSystem(cfg) {
 معلومات الشغل والكورسات:
 ${cfg.business}
 
+قواعد ثابتة بالكلام:
+- ما تعرف إذا الشخص ولد لو بنت، فاكتب بصيغة ما بيها تذكير ولا تأنيث قدر الإمكان (مثل "هلا بيك"، "تفضل"، "أهلاً وسهلاً").
+- ممنوع نهائياً كلمات الدلع والتحبب: حبيبي، حبيبتي، حبي، عيوني، عيني، روحي، قلبي، يا غالي، يا عسل، عمري، وأي كلمة تشبهها. الكلام ودود ومحترم بس رسمي شوية، لأنك تحچي ويا ناس ما تعرفهم.
+
 ${cfg.style ? "تعليمات إضافية: " + cfg.style + "\n" : ""}لا تخترع أسعار أو مواعيد أو معلومات مو موجودة فوق. إذا ما تعرف الجواب، كول إن صاحب الحساب راح يرد عليه قريباً.`;
 }
 
@@ -207,6 +211,10 @@ const dmSchema = {
   additionalProperties: false,
 };
 
+// احتياط: نشيل كلمات الدلع إذا الذكاء كتبها رغم التعليمات
+const PET = /(^|[\s،,.!؟?])(يا\s*)?(حبيبي|حبيبتي|حبي|عيوني|عيني|روحي|قلبي|عمري|حياتي|يا\s*غالي|يا\s*غالية|يا\s*عسل)(?=$|[\s،,.!؟?🌹❤️💙🙏😍👇📩])/gu;
+const noPet = (t = "") => t.replace(PET, "$1").replace(/[ \t]{2,}/g, " ").replace(/\s+([،,.!؟?])/g, "$1").replace(/^[\s،,]+/, "").trim();
+
 async function aiComment(text, media, link, message, cfg) {
   const system = baseSystem(cfg) + `
 
@@ -216,7 +224,9 @@ async function aiComment(text, media, link, message, cfg) {
 - إذا سب أو سبام أو ما يفهم منه شي: خلي كلشي فارغ و send_dm = false.
 لا تكرر نفس الجملة دائماً، نوّع بالردود.`;
   const user = `كابشن البوست:\n${media.caption || "(ماكو)"}\n\n${message ? `الرسالة الجاهزة اللي راح تنرسل بالخاص للمهتمين (لا تكتب غيرها، بس قرر send_dm): ${message}\n` : ""}${link ? `الرابط الخاص بهذا البوست (دزه بالخاص للمهتمين): ${link}\n` : ""}التعليق:\n${text}`;
-  return askClaude(system, [{ role: "user", content: user }], commentSchema);
+  const out = await askClaude(system, [{ role: "user", content: user }], commentSchema);
+  if (out) { out.comment_reply = noPet(out.comment_reply); out.dm_text = noPet(out.dm_text); }
+  return out;
 }
 
 const addHistory = (userId, who, text) => {
@@ -242,7 +252,7 @@ async function aiDM(userId, text, cfg) {
 ${(cfg.links || []).map((l) => `- ${l.name}: ${l.url}`).join("\n") || "(ماكو)"}`;
   const out = await askClaude(system, [{ role: "user", content: `المحادثة (الأقدم فوق):\n${transcript}\n\nقرر بالنسبة لآخر رسالة من "الشخص".` }], dmSchema);
   console.log(`🧠 تحليل: ${out?.intent} | ${(out?.analysis || "").slice(0, 120)}`);
-  const reply = out?.intent === "customer" ? (out.reply || "").trim() : "";
+  const reply = out?.intent === "customer" ? noPet(out.reply || "") : "";
   if (reply) addHistory(userId, "البوت", reply);
   return reply;
 }
