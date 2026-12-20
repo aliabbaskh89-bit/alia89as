@@ -1,0 +1,356 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<title>لوحة تحكم البوت</title>
+<style>
+  :root {
+    --bg: #0f1115; --card: #181b22; --card2: #1f232c; --line: #2a2f3a;
+    --text: #eef0f4; --muted: #9aa1ae; --accent: #e1306c; --accent2: #f77737;
+    --ok: #2fbf71; --danger: #e5484d; --radius: 14px;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; background: var(--bg); color: var(--text);
+    font-family: -apple-system, "SF Arabic", "Segoe UI", Tahoma, sans-serif; font-size: 16px; }
+  button, input, textarea { font: inherit; color: inherit; }
+  .wrap { max-width: 1100px; margin: 0 auto; padding: 16px 16px 100px; }
+  header { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 8px 0 16px; }
+  .brand { display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 19px; }
+  .logo { width: 34px; height: 34px; border-radius: 10px;
+    background: linear-gradient(135deg, #feda75, var(--accent2), var(--accent), #962fbf, #4f5bd5); }
+  .status { font-size: 13px; color: var(--muted); display: flex; align-items: center; gap: 6px; }
+  .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--ok); }
+  .tabs { display: flex; gap: 6px; background: var(--card); padding: 5px; border-radius: 12px; margin-bottom: 18px; }
+  .tab { flex: 1; border: 0; background: transparent; padding: 10px 8px; border-radius: 9px; cursor: pointer; color: var(--muted); font-weight: 600; }
+  .tab.active { background: var(--card2); color: var(--text); }
+  .hint { color: var(--muted); font-size: 14px; line-height: 1.7; margin: 0 0 16px; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); gap: 12px; }
+  .post { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); overflow: hidden; cursor: pointer;
+    text-align: right; padding: 0; transition: transform .12s, border-color .12s; position: relative; }
+  .post:hover { transform: translateY(-2px); border-color: #3a4150; }
+  .thumb { aspect-ratio: 1; width: 100%; object-fit: cover; display: block; background: var(--card2); }
+  .noimg { aspect-ratio: 1; display: grid; place-items: center; color: var(--muted); background: var(--card2); font-size: 13px; }
+  .pinfo { padding: 9px 10px 11px; }
+  .cap { font-size: 13px; color: var(--muted); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; min-height: 36px; }
+  .badge { position: absolute; top: 8px; right: 8px; background: var(--ok); color: #fff; font-size: 12px; font-weight: 700;
+    padding: 4px 8px; border-radius: 99px; box-shadow: 0 2px 8px rgba(0,0,0,.4); }
+  .date { font-size: 12px; color: #6f7684; margin-top: 4px; }
+  .panel { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 18px; }
+  label { display: block; font-weight: 600; margin: 14px 0 6px; font-size: 15px; }
+  label small { font-weight: 400; color: var(--muted); }
+  textarea, input[type=text], input[type=url], input[type=password] {
+    width: 100%; background: var(--bg); border: 1px solid var(--line); border-radius: 10px; padding: 12px; outline: none; }
+  textarea:focus, input:focus { border-color: var(--accent); }
+  textarea { min-height: 110px; resize: vertical; line-height: 1.7; }
+  .big { min-height: 260px; }
+  .ltr { direction: ltr; text-align: left; }
+  .btn { border: 0; border-radius: 10px; padding: 12px 18px; font-weight: 700; cursor: pointer; }
+  .primary { background: linear-gradient(135deg, var(--accent2), var(--accent)); color: #fff; }
+  .ghost { background: var(--card2); color: var(--text); }
+  .danger { background: transparent; color: var(--danger); border: 1px solid #4a2427; }
+  .row { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 16px; }
+  .linkrow { display: grid; grid-template-columns: 1fr 1.6fr auto; gap: 8px; margin-bottom: 8px; }
+  .x { background: var(--card2); border: 0; border-radius: 10px; width: 44px; cursor: pointer; color: var(--danger); font-size: 18px; }
+  .sheet-bg { position: fixed; inset: 0; background: rgba(0,0,0,.6); display: none; align-items: flex-end; justify-content: center; z-index: 10; }
+  .sheet-bg.open { display: flex; }
+  .sheet { background: var(--card); width: 100%; max-width: 620px; max-height: 92vh; overflow: auto;
+    border-radius: 18px 18px 0 0; padding: 18px 18px calc(18px + env(safe-area-inset-bottom)); }
+  @media (min-width: 700px) { .sheet-bg { align-items: center; } .sheet { border-radius: 18px; } }
+  .sheet-head { display: flex; gap: 12px; align-items: center; }
+  .sheet-head img, .sheet-head .noimg { width: 64px; height: 64px; border-radius: 10px; object-fit: cover; flex: none; aspect-ratio: auto; }
+  .sheet-cap { font-size: 13px; color: var(--muted); max-height: 64px; overflow: hidden; line-height: 1.6; }
+  .toast { position: fixed; bottom: 22px; left: 50%; transform: translateX(-50%) translateY(120px); background: var(--ok); color: #fff;
+    padding: 12px 20px; border-radius: 12px; font-weight: 700; transition: transform .25s; z-index: 20; }
+  .toast.show { transform: translateX(-50%) translateY(0); }
+  .toast.err { background: var(--danger); }
+  .login { max-width: 380px; margin: 12vh auto 0; }
+  .login h1 { font-size: 22px; margin: 16px 0 6px; }
+  .empty { text-align: center; color: var(--muted); padding: 40px 10px; }
+  .hidden { display: none !important; }
+  .manual { margin-top: 22px; }
+  .check { display: flex; gap: 10px; align-items: center; background: var(--bg); border: 1px solid var(--line); border-radius: 10px;
+    padding: 12px; margin-top: 14px; cursor: pointer; font-weight: 600; }
+  .check input { width: 20px; height: 20px; accent-color: var(--accent); flex: none; }
+  .check small { display: block; font-weight: 400; color: var(--muted); font-size: 13px; margin-top: 2px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <!-- تسجيل الدخول -->
+  <div id="loginView" class="login hidden">
+    <div class="panel">
+      <div class="logo"></div>
+      <h1>لوحة تحكم البوت</h1>
+      <p class="hint">اكتب الباسورد مال اللوحة</p>
+      <input id="pw" type="password" placeholder="الباسورد" autocomplete="current-password">
+      <div class="row"><button class="btn primary" id="loginBtn" style="flex:1">دخول</button></div>
+    </div>
+  </div>
+
+  <!-- اللوحة -->
+  <div id="appView" class="hidden">
+    <header>
+      <div class="brand"><div class="logo"></div> بوت الانستا</div>
+      <div class="status"><span class="dot"></span> شغال <button class="btn ghost" id="logoutBtn" style="padding:6px 10px;margin-right:8px;font-size:13px">خروج</button></div>
+    </header>
+
+    <div class="tabs">
+      <button class="tab active" data-tab="posts">📸 البوستات</button>
+      <button class="tab" data-tab="info">🎓 الكورسات</button>
+      <button class="tab" data-tab="links">🔗 الروابط</button>
+    </div>
+
+    <!-- البوستات -->
+    <section id="tab-posts">
+      <p class="hint">اضغط على أي بوست وحط النص أو الرابط اللي تريد البوت يدزه بالخاص لأي واحد يعلق ويسأل عليه.<br>
+        البوستات اللي بدون شي، البوت يجاوب عليها بذكاء من معلومات الكورسات (ومن الرابط اللي بالكابشن إذا موجود).</p>
+      <div id="mediaError" class="hint hidden"></div>
+      <div id="unmatched" class="panel hidden" style="margin-bottom:16px;border-color:#5a4a1f"></div>
+      <div id="grid" class="grid"></div>
+      <div class="manual"><button class="btn ghost" id="manualBtn">➕ إضافة بوست برابطه يدوياً</button></div>
+    </section>
+
+    <!-- معلومات الكورسات -->
+    <section id="tab-info" class="hidden">
+      <div class="panel">
+        <label>معلومات الكورسات والشغل <small>— البوت يجاوب الناس من هنا</small></label>
+        <textarea id="business" class="big" placeholder="مثال:
+كورس الذكاء الاصطناعي للمصممين:
+- يتعلم: Midjourney، ChatGPT، تصميم إعلانات بالـ AI
+- السعر: 50 ألف دينار
+- أونلاين، 4 أسابيع، بيه شهادة
+- التسجيل: https://aliabbaskh.com"></textarea>
+        <label>أسلوب الرد <small>— اختياري</small></label>
+        <textarea id="style" placeholder="مثال: احچي عراقي شبابي، استخدم إيموجي قليل، لا تطول بالرد"></textarea>
+        <div class="row"><button class="btn primary" id="saveInfo">💾 حفظ</button></div>
+      </div>
+    </section>
+
+    <!-- الروابط -->
+    <section id="tab-links" class="hidden">
+      <div class="panel" style="margin-bottom:14px">
+        <p class="hint" style="margin-top:0">🔒 <b>رسائل شرط المتابعة</b> — للبوستات اللي مفعّل بيها "لازم يتابعني"</p>
+        <label>أول رسالة (وياها الزر)</label>
+        <textarea id="gIntro" style="min-height:70px"></textarea>
+        <label>كتابة الزر <small>— قصيرة، ٢٠ حرف أقصى</small></label>
+        <input id="gButton" type="text" maxlength="20">
+        <label>إذا مو متابع</label>
+        <textarea id="gNot" style="min-height:70px"></textarea>
+        <div class="row"><button class="btn primary" id="saveGate">💾 حفظ</button></div>
+      </div>
+      <div class="panel">
+        <p class="hint" style="margin-top:0">روابط عامة البوت يكدر يدزها بالخاص لمن يسألونه (مثل رابط التسجيل، الواتساب، الموقع).</p>
+        <div id="links"></div>
+        <div class="row">
+          <button class="btn ghost" id="addLink">➕ رابط جديد</button>
+          <button class="btn primary" id="saveLinks">💾 حفظ</button>
+        </div>
+      </div>
+    </section>
+  </div>
+</div>
+
+<!-- نافذة تعديل البوست -->
+<div class="sheet-bg" id="sheetBg">
+  <div class="sheet">
+    <div class="sheet-head" id="sheetHead"></div>
+    <div id="manualWrap" class="hidden">
+      <label>رابط البوست <small>— من الانستا: مشاركة ← نسخ الرابط</small></label>
+      <input id="manualPost" type="url" class="ltr" placeholder="https://www.instagram.com/p/...">
+    </div>
+    <label>النص اللي ينرسل بالخاص <small>— ينرسل مثل ما هو</small></label>
+    <textarea id="msg" placeholder="مثال: هلا بيك 🌹 هذا رابط الكورس، سجل قبل لا تخلص المقاعد 👇"></textarea>
+    <label>الرابط <small>— اختياري</small></label>
+    <input id="lnk" type="url" class="ltr" placeholder="https://...">
+    <label class="check" style="display:none"><input type="checkbox" id="reqFollow">
+      <span>🔒 لازم يتابعني حتى ياخذ الرابط<small>البوت يدزله زر، ولمن يضغطه يتأكد إنه متابع. إذا مو متابع يطلب منه يتابع أول.</small></span></label>
+    <div class="row">
+      <button class="btn primary" id="savePost" style="flex:1">💾 حفظ</button>
+      <button class="btn danger" id="delPost">حذف</button>
+      <button class="btn ghost" id="closeSheet">إلغاء</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const API = location.pathname.replace(/\/$/, "") + "/api";
+let state = { config: {}, media: [] };
+let editing = null; // { media, entryIndex }
+
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const shortcode = (s = "") => (s.match(/instagram\.com\/(?:p|reel|reels|tv)\/([^/?#]+)/) || [])[1] || "";
+function toast(text, err) { const t = $("toast"); t.textContent = text; t.className = "toast show" + (err ? " err" : ""); setTimeout(() => (t.className = "toast"), 2200); }
+
+async function api(path, body) {
+  const r = await fetch(API + path, body !== undefined
+    ? { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body), credentials: "same-origin" }
+    : { credentials: "same-origin" });
+  const d = await r.json().catch(() => ({}));
+  if (r.status === 401 && path !== "/login") { showLogin(); throw new Error("login"); }
+  if (!r.ok) throw new Error(d.error || "صار خطأ");
+  return d;
+}
+
+function showLogin() { $("loginView").classList.remove("hidden"); $("appView").classList.add("hidden"); setTimeout(() => $("pw").focus(), 50); }
+async function login() {
+  try { await api("/login", { password: $("pw").value }); $("pw").value = ""; await load(); }
+  catch (e) { toast(e.message, true); }
+}
+$("loginBtn").onclick = login;
+$("pw").addEventListener("keydown", (e) => e.key === "Enter" && login());
+$("logoutBtn").onclick = async () => { await api("/logout", {}); showLogin(); };
+
+async function load() {
+  state = await api("/state");
+  $("loginView").classList.add("hidden"); $("appView").classList.remove("hidden");
+  $("business").value = state.config.business || "";
+  $("style").value = state.config.style || "";
+  const g = { intro: "هلا بيك 🌹 اضغط الزر وأدزلك الرابط 👇", button: "أرسل الرابط 🔗",
+    not_following: "حتى توصلك الرابط لازم تتابع الحساب أول 🙏\nتابعني وبعدها اضغط الزر مرة ثانية 👇", ...(state.config.follow_gate || {}) };
+  $("gIntro").value = g.intro; $("gButton").value = g.button; $("gNot").value = g.not_following;
+  renderPosts(); renderLinks(); renderUnmatched();
+}
+
+// إعلانات أو بوستات علّقوا عليها والبوت ما عرف أي بوست هي
+function renderUnmatched() {
+  const box = $("unmatched"), list = state.unmatched || [], ps = posts();
+  if (!list.length) { box.classList.add("hidden"); return; }
+  box.classList.remove("hidden");
+  const label = (p, i) => {
+    const m = state.media.find((x) => (p.media_id && x.id === p.media_id) || (shortcode(p.post) && shortcode(p.post) === shortcode(x.permalink)));
+    return `${i + 1}. ${((m && m.caption) || p.message || p.post || "").replace(/\s+/g, " ").slice(0, 45)}`;
+  };
+  const opts = ps.map((p, i) => `<option value="${i}">${esc(label(p, i))}</option>`).join("");
+  box.innerHTML = `<p class="hint" style="margin-top:0">⚠️ <b>ناس علّقوا على إعلانات أو بوستات البوت ما عرفها</b>، فما دزلهم الرابط. اختار كل وحدة لأي بوست مربوط تابعة، واضغط <b>اربط</b>، وبعدها البوت يدز رابطها تلقائياً.</p>` +
+    list.map((u, k) => `<div style="border-top:1px solid var(--line);padding:12px 0">
+      <div style="font-weight:700">${u.ad_id ? "📣 إعلان" : "📸 بوست"}${u.ad_title ? ": " + esc(u.ad_title) : ""} <small style="color:var(--muted);font-weight:400">· ${u.count} تعليق</small></div>
+      <div class="cap" style="min-height:0;margin:4px 0">${esc(u.caption || "بدون كابشن")}</div>
+      <div class="date">آخر تعليق: ${esc(u.last_comment || "")}</div>
+      ${ps.length ? `<div class="row" style="margin-top:8px"><select data-k="${k}" style="flex:1;min-width:0;background:var(--bg);color:var(--text);border:1px solid var(--line);border-radius:10px;padding:10px">${opts}</select>
+        <button class="btn primary" data-link="${k}">اربط</button><button class="btn ghost" data-dismiss="${k}">تجاهل</button></div>`
+        : '<div class="hint">اربط البوست الأصلي أول من تحت، وبعدها ارجع هنا.</div>'}
+    </div>`).join("");
+  const send = async (k, body, ok) => {
+    try { const d = await api("/unmatched", { media_id: list[k].media_id, ...body }); state.config = d.config; state.unmatched = d.unmatched; renderPosts(); renderUnmatched(); toast(ok); }
+    catch (e) { if (e.message !== "login") toast(e.message, true); }
+  };
+  box.querySelectorAll("[data-link]").forEach((b) => (b.onclick = () => send(+b.dataset.link, { index: +box.querySelector(`select[data-k="${b.dataset.link}"]`).value }, "انربط ✅")));
+  box.querySelectorAll("[data-dismiss]").forEach((b) => (b.onclick = () => send(+b.dataset.dismiss, { dismiss: true }, "انشال")));
+}
+$("saveGate").onclick = async () => {
+  try {
+    const d = await api("/config", { follow_gate: { intro: $("gIntro").value.trim(), button: $("gButton").value.trim(), not_following: $("gNot").value.trim() } });
+    state.config = d.config; toast("انحفظ ✅");
+  } catch (e) { if (e.message !== "login") toast(e.message, true); }
+};
+
+const posts = () => (state.config.posts ||= []);
+const findEntry = (m) => posts().findIndex((p) => (p.media_id && p.media_id === m.id) || (shortcode(p.post) && shortcode(p.post) === shortcode(m.permalink)));
+
+function renderPosts() {
+  const err = $("mediaError");
+  if (state.mediaError) { err.textContent = "⚠️ ما گدرت أجيب البوستات من الانستا: " + state.mediaError + " — تكدر تضيف بوست برابطه يدوياً."; err.classList.remove("hidden"); }
+  else err.classList.add("hidden");
+  const grid = $("grid");
+  const knownCodes = new Set(state.media.map((m) => shortcode(m.permalink)));
+  const extra = posts().filter((p) => !p.media_id && !knownCodes.has(shortcode(p.post)))
+    .map((p) => ({ id: "", permalink: p.post, caption: "بوست مضاف يدوياً", manual: true }));
+  const all = [...state.media, ...extra];
+  if (!all.length) { grid.innerHTML = '<div class="empty">ماكو بوستات بعد</div>'; return; }
+  grid.innerHTML = all.map((m, i) => {
+    const has = findEntry(m) >= 0;
+    const img = m.thumbnail_url || m.media_url;
+    const d = m.timestamp ? new Date(m.timestamp).toLocaleDateString("ar-IQ", { day: "numeric", month: "short" }) : "";
+    return `<button class="post" data-i="${i}">
+      ${has ? `<span class="badge">${"✓ "}مربوط</span>` : ""}
+      ${img ? `<img class="thumb" loading="lazy" src="${esc(img)}" alt="" onerror="this.outerHTML='<div class=noimg>📷</div>'">` : '<div class="noimg">📷</div>'}
+      <div class="pinfo"><div class="cap">${esc(m.caption || "بدون كابشن")}</div><div class="date">${esc(d)}</div></div>
+    </button>`;
+  }).join("");
+  grid.querySelectorAll(".post").forEach((el) => (el.onclick = () => openSheet(all[+el.dataset.i])));
+}
+
+function openSheet(media) {
+  const idx = media ? findEntry(media) : -1;
+  editing = { media, idx };
+  const entry = idx >= 0 ? posts()[idx] : {};
+  $("manualWrap").classList.toggle("hidden", !!media);
+  $("manualPost").value = "";
+  $("msg").value = entry.message || "";
+  $("lnk").value = entry.link || "";
+  $("reqFollow").checked = false;
+  $("delPost").classList.toggle("hidden", idx < 0);
+  const img = media && (media.thumbnail_url || media.media_url);
+  $("sheetHead").innerHTML = media
+    ? `${img ? `<img src="${esc(img)}" alt="">` : '<div class="noimg">📷</div>'}<div class="sheet-cap">${esc(media.caption || "بدون كابشن")}</div>`
+    : `<div class="sheet-cap" style="font-size:16px;color:var(--text);font-weight:700">إضافة بوست برابطه</div>`;
+  $("sheetBg").classList.add("open");
+}
+const closeSheet = () => $("sheetBg").classList.remove("open");
+$("closeSheet").onclick = closeSheet;
+$("sheetBg").onclick = (e) => e.target === $("sheetBg") && closeSheet();
+$("manualBtn").onclick = () => openSheet(null);
+
+async function savePosts(list, okText) {
+  try { const d = await api("/config", { posts: list }); state.config = d.config; renderPosts(); closeSheet(); toast(okText); }
+  catch (e) { if (e.message !== "login") toast(e.message, true); }
+}
+$("savePost").onclick = () => {
+  const message = $("msg").value.trim(), link = $("lnk").value.trim();
+  if (!message && !link) return toast("اكتب نص أو رابط", true);
+  let { media, idx } = editing;
+  let entry;
+  const require_follow = $("reqFollow").checked;
+  const aliases = idx >= 0 ? posts()[idx].aliases : undefined;
+  if (media) entry = { post: media.permalink || "", media_id: media.id || "", message, link, require_follow, ...(aliases ? { aliases } : {}) };
+  else {
+    const url = $("manualPost").value.trim(), code = shortcode(url);
+    if (!code) return toast("حط رابط بوست انستا صحيح", true);
+    entry = { post: `https://www.instagram.com/p/${code}/`, media_id: "", message, link, require_follow };
+    idx = posts().findIndex((p) => shortcode(p.post) === code);
+  }
+  const list = [...posts()];
+  if (idx >= 0) list[idx] = entry; else list.push(entry);
+  savePosts(list, "انحفظ ✅ البوت راح يستخدمه فوراً");
+};
+$("delPost").onclick = () => {
+  if (!confirm("تحذف النص والرابط من هذا البوست؟")) return;
+  const list = posts().filter((_, i) => i !== editing.idx);
+  savePosts(list, "انحذف");
+};
+
+$("saveInfo").onclick = async () => {
+  try { const d = await api("/config", { business: $("business").value, style: $("style").value }); state.config = d.config; toast("انحفظ ✅"); }
+  catch (e) { if (e.message !== "login") toast(e.message, true); }
+};
+
+function renderLinks() {
+  const links = state.config.links || [];
+  $("links").innerHTML = links.map((l, i) => `<div class="linkrow">
+    <input type="text" data-k="name" data-i="${i}" value="${esc(l.name)}" placeholder="الاسم (مثلاً: التسجيل)">
+    <input type="url" class="ltr" data-k="url" data-i="${i}" value="${esc(l.url)}" placeholder="https://...">
+    <button class="x" data-del="${i}" title="حذف">✕</button></div>`).join("") || '<div class="hint">ماكو روابط بعد</div>';
+  $("links").querySelectorAll("input").forEach((el) => (el.oninput = () => (state.config.links[+el.dataset.i][el.dataset.k] = el.value)));
+  $("links").querySelectorAll("[data-del]").forEach((el) => (el.onclick = () => { state.config.links.splice(+el.dataset.del, 1); renderLinks(); }));
+}
+$("addLink").onclick = () => { (state.config.links ||= []).push({ name: "", url: "" }); renderLinks(); };
+$("saveLinks").onclick = async () => {
+  try { const d = await api("/config", { links: state.config.links || [] }); state.config = d.config; renderLinks(); toast("انحفظ ✅"); }
+  catch (e) { if (e.message !== "login") toast(e.message, true); }
+};
+
+document.querySelectorAll(".tab").forEach((t) => (t.onclick = () => {
+  document.querySelectorAll(".tab").forEach((x) => x.classList.toggle("active", x === t));
+  ["posts", "info", "links"].forEach((n) => $("tab-" + n).classList.toggle("hidden", n !== t.dataset.tab));
+}));
+
+load().catch(() => showLogin());
+</script>
+</body>
+</html>
