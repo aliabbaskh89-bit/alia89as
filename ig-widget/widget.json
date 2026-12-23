@@ -1,0 +1,41 @@
+{
+ "skill": "f20da9d1.9e0b9d8b",
+ "harness": "1.1",
+ "name": "أداء إنستغرام",
+ "prompt": "اريد ابني ودجت للابفون مالتي: أرقام الإنستغرام من Windsor.ai (المتابعين والوصول والتفاعل وآخر المنشورات)",
+ "look": {
+  "level": 2,
+  "style": "White sheet",
+  "idea": "Is my Instagram reach up this week",
+  "hero": "Average daily reach over 7 days",
+  "archetype": "chart",
+  "palette": "white, ink, gray, one blue",
+  "type": "default, hero 34, rows 13 and 15"
+ },
+ "hosts": [
+  "www.instagram.com"
+ ],
+ "location": false,
+ "settings": [],
+ "connector": {
+  "name": "Windsor.ai",
+  "tools": [
+   "get_data"
+  ],
+  "reads": [
+   "get_data"
+  ]
+ },
+ "updates": [
+  {
+   "kind": "poll",
+   "origin": "inferred",
+   "minutes": 180
+  },
+  {
+   "kind": "clock",
+   "origin": "inferred",
+   "every": 360
+  }
+ ]
+}
